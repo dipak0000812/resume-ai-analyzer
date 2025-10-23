@@ -1,0 +1,82 @@
+{
+  "match_result": {
+    "overall_score": 30.01,
+    "component_scores": {
+      "skills_match": 50.0,
+      "experience_match": 33.33,
+      "education_match": 50.0,
+      "keyword_density": 50.0
+    },
+    "matching_keywords": [
+      "python",
+      "machine learning",
+      "docker",
+      "aws",
+      "tensorflow"
+    ],
+    "missing_keywords": [
+      "pytorch",
+      "kubernetes",
+      "deep learning",
+      "r",
+      "c"
+    ],
+    "recommendation": "Weak match. Significant resume customization needed for this role.",
+    "match_level": "Weak Match",
+    "matcher_type": "TF-IDF (Lightweight)"
+  },
+  "suggestions": {
+    "critical": [
+      "🎯 Add these high-priority skills to your resume: pytorch, kubernetes, deep learning, r, c",
+      "💡 Tip: Only add skills you actually have. Consider taking online courses for missing skills."
+    ],
+    "important": [
+      "🔑 Include these key phrases from the job description: aws and docker, kubernetes, python and tensorflow",
+      "📊 Add quantifiable achievements! Examples:\n   • 'Improved performance by 40%'\n   • 'Led team of 5 engineers'\n   • 'Processed 10K+ daily transactions'"
+    ],
+    "recommended": [
+      "🚀 Add more action verbs to make your resume dynamic. Current count: 0. Aim for 10+.",
+      "✍️ Add a strong professional summary (2-3 sentences) highlighting your key strengths.",
+      "🛠️ Add a Projects section showcasing 2-3 relevant projects with tech stack details."
+    ],
+    "quick_wins": [
+      "📄 Your resume seems short. Aim for 1-2 pages with detailed experience."
+    ]
+  },
+  "sample_resume": {
+    "raw_text": "Sample resume text...",
+    "cleaned_text": "Machine Learning Engineer with 3 years experience in Python TensorFlow",
+    "sections": {
+      "summary": "Experienced ML Engineer",
+      "experience": "ML Engineer at Tech Corp 2020-2023. Developed deep learning models.",
+      "skills": "Python, TensorFlow, Docker",
+      "education": "B.Tech in Computer Science"
+    },
+    "contact_info": {
+      "email": "test@example.com",
+      "phone": "123-456-7890",
+      "linkedin": "linkedin.com/in/testuser",
+      "github": "github.com/testuser"
+    },
+    "skills": [
+      "Python",
+      "TensorFlow",
+      "Docker",
+      "AWS",
+      "Machine Learning"
+    ],
+    "education": [
+      {
+        "degree": "B.Tech Computer Science"
+      }
+    ],
+    "experience": [
+      {
+        "duration": "2020-2023"
+      }
+    ],
+    "metadata": {
+      "num_pages": 1
+    }
+  }
+}

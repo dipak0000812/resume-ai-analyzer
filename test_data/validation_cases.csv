@@ -1,0 +1,4 @@
+id,resume_path,job_description,expected_score,reasoning
+test_001,test_data/ml_engineer_senior.pdf,"Senior ML Engineer - 5+ years Python, TensorFlow, AWS",78,Strong match - has all skills
+test_002,test_data/junior_java.pdf,"Senior Java Developer - 8+ years Spring Boot",52,Under-qualified - only 2 years
+test_003,test_data/frontend_react.pdf,"Frontend Developer - React, TypeScript, 3+ years",85,Perfect match
