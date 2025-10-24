@@ -798,33 +798,64 @@ def show_analyze():
             st.error("⚠️ Please provide a detailed job description (at least 50 characters)!")
             return
         
-        with st.spinner("🤖 AI is analyzing... Processing neural networks..."):
-            try:
-                temp_path = Path("data/temp_resume.pdf")
-                temp_path.parent.mkdir(exist_ok=True)
-                temp_path.write_bytes(uploaded_file.getvalue())
-                
-                parser = ResumeParser()
-                resume_data = parser.parse_resume(str(temp_path))
-                
-                matcher = ResumeMatcher()
-                match_result = matcher.match_resume_to_job(resume_data, job_description)
-                
-                suggestion_engine = SuggestionEngine()
-                suggestions = suggestion_engine.generate_suggestions(
-                    resume_data, job_description, match_result
-                )
-                
-                st.session_state['resume_data'] = resume_data
-                st.session_state['match_result'] = match_result
-                st.session_state['suggestions'] = suggestions
-                st.session_state['job_description'] = job_description
-                
-                temp_path.unlink()
-                
-            except Exception as e:
-                st.error(f"❌ Analysis Error: {str(e)}")
-                return
+        # Progress tracking
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        
+        try:
+            # Step 1: Save file
+            status_text.text("📁 Saving resume file...")
+            progress_bar.progress(10)
+            temp_path = Path("data/temp_resume.pdf")
+            temp_path.parent.mkdir(exist_ok=True)
+            temp_path.write_bytes(uploaded_file.getvalue())
+            
+            # Step 2: Parse resume
+            status_text.text("📄 Parsing resume... Extracting skills and experience...")
+            progress_bar.progress(30)
+            parser = ResumeParser()
+            resume_data = parser.parse_resume(str(temp_path))
+            
+            # Step 3: AI Analysis
+            status_text.text("🤖 AI analyzing... Running neural networks...")
+            progress_bar.progress(60)
+            matcher = ResumeMatcher()
+            match_result = matcher.match_resume_to_job(resume_data, job_description)
+            
+            # Step 4: Generate suggestions
+            status_text.text("💡 Generating smart suggestions...")
+            progress_bar.progress(85)
+            suggestion_engine = SuggestionEngine()
+            suggestions = suggestion_engine.generate_suggestions(
+                resume_data, job_description, match_result
+            )
+            
+            # Step 5: Complete
+            progress_bar.progress(100)
+            status_text.text("✅ Analysis complete!")
+            
+            st.session_state['resume_data'] = resume_data
+            st.session_state['match_result'] = match_result
+            st.session_state['suggestions'] = suggestions
+            st.session_state['job_description'] = job_description
+            
+            temp_path.unlink()
+            
+            # Clear progress indicators after 1 second
+            import time
+            time.sleep(1)
+            progress_bar.empty()
+            status_text.empty()
+            
+        except Exception as e:
+            progress_bar.empty()
+            status_text.empty()
+            st.error(f"❌ Analysis Error: {str(e)}")
+            st.error("Please check your resume file and try again. If the issue persists, try a different PDF.")
+            import traceback
+            with st.expander("🔍 Technical Details (for debugging)"):
+                st.code(traceback.format_exc())
+            return
         
         st.success("✅ Analysis Complete!")
         st.rerun()
@@ -945,6 +976,110 @@ def display_futuristic_results():
         display_futuristic_suggestions(suggestions.get('quick_wins', []), "quickwin")
     with tab4:
         display_futuristic_suggestions(suggestions.get('recommended', []), "recommended")
+    
+    # Export Results Section
+    st.markdown("<br><br>", unsafe_allow_html=True)
+    st.markdown("""
+    <div class="glass-card">
+        <h3 style="color: rgba(255,255,255,0.9); font-size: 1.8rem; margin-bottom: 1rem;">
+            📥 Export Your Analysis
+        </h3>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    col1, col2, col3 = st.columns(3)
+    
+    with col1:
+        # Export as Text
+        export_text = f"""
+RESUME ANALYSIS REPORT
+Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}
+{'='*60}
+
+OVERALL MATCH SCORE: {score}%
+Match Level: {match_level}
+{recommendation}
+
+COMPONENT BREAKDOWN:
+{'='*60}
+"""
+        for component, score_val in match_result['component_scores'].items():
+            export_text += f"- {component.replace('_', ' ').title()}: {score_val}%\n"
+        
+        export_text += f"""
+
+MATCHING KEYWORDS ({len(match_result['matching_keywords'])}):
+{'='*60}
+"""
+        for kw in match_result['matching_keywords']:
+            export_text += f"✓ {kw}\n"
+        
+        export_text += f"""
+
+MISSING KEYWORDS ({len(match_result['missing_keywords'])}):
+{'='*60}
+"""
+        for kw in match_result['missing_keywords']:
+            export_text += f"✗ {kw}\n"
+        
+        export_text += f"""
+
+IMPROVEMENT SUGGESTIONS:
+{'='*60}
+
+CRITICAL:
+"""
+        for idx, sugg in enumerate(suggestions.get('critical', []), 1):
+            export_text += f"{idx}. {sugg}\n"
+        
+        export_text += "\nIMPORTANT:\n"
+        for idx, sugg in enumerate(suggestions.get('important', []), 1):
+            export_text += f"{idx}. {sugg}\n"
+        
+        st.download_button(
+            label="📄 Download as TXT",
+            data=export_text,
+            file_name=f"resume_analysis_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
+    
+    with col2:
+        # Export as JSON
+        export_json = json.dumps({
+            'timestamp': datetime.now().isoformat(),
+            'overall_score': score,
+            'match_level': match_level,
+            'component_scores': match_result['component_scores'],
+            'matching_keywords': match_result['matching_keywords'],
+            'missing_keywords': match_result['missing_keywords'],
+            'suggestions': suggestions,
+        }, indent=2)
+        
+        st.download_button(
+            label="📊 Download as JSON",
+            data=export_json,
+            file_name=f"resume_analysis_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+            mime="application/json",
+            use_container_width=True
+        )
+    
+    with col3:
+        # Export resume info
+        resume_export = json.dumps({
+            'skills': resume_data.get('skills', []),
+            'contact_info': resume_data.get('contact_info', {}),
+            'sections': list(resume_data.get('sections', {}).keys()),
+            'metadata': resume_data.get('metadata', {}),
+        }, indent=2)
+        
+        st.download_button(
+            label="📋 Download Resume Data",
+            data=resume_export,
+            file_name=f"resume_data_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+            mime="application/json",
+            use_container_width=True
+        )
 
 
 def display_futuristic_suggestions(suggestion_list, category):
